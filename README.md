@@ -49,7 +49,7 @@ Ratings are stored for all Division I teams, not only the ACC, because opponents
 
 ## API
 
-Live at  https://teamwallworld.pythonanywhere.com/. The code is in `api/main.py` and the packages it needs are in `api/requirements.txt`. The API reads only `acc.db`, and every query uses `?` placeholders for request values.
+Live at https://teamwallyworld.pythonanywhere.com/. The code is in `api/main.py` and the packages it needs are in `api/requirements.txt`. The API reads only `acc.db`, and every query uses `?` placeholders for request values.
 
 | Route | Returns |
 |---|---|
