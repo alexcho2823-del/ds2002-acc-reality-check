@@ -55,7 +55,8 @@ def list_teams():
 
 @app.get('/teams/{team}') 
 def one_team(team: str):
-    teamSummary = None 
+    teamSummary = None
+    team = team.strip()
     for row in list_teams(): 
         if row["team"].lower() == team.lower():
             teamSummary = row 
@@ -100,7 +101,9 @@ def games_on_et_date(date: str):
 
 @app.get('/matchup') 
 def team_comparison(a: str, b: str):
-    teamRatings = [] 
+    teamRatings = []
+    a = a.strip()
+    b = b.strip()
     for teamName in (a, b):
         rows = query("""
         SELECT
@@ -129,7 +132,8 @@ def team_comparison(a: str, b: str):
     return {"teamOne": teamOneRatings, "teamTwo": teamTwoRatings, "favoriteTeam": favoriteTeam, "efficiencyMarginGap": round((teamOneRatings["efficiencyMargin"] - teamTwoRatings["efficiencyMargin"]), 2)}
 
 @app.get('/leaders')
-def ranked_players(stat: str):
+def ranked_players(stat: str): 
+    stat = stat.strip().lower()
     cols = {"points": "pts", "rebounds": "reb", "assists": "ast", "steals": "stl", "blocks": "blk"} 
     if stat not in cols:
         raise HTTPException(status_code = 400, detail = "Points, rebounds, assists, steals, or blocks must be included")
