@@ -80,6 +80,7 @@ def one_team(team: str):
 
 @app.get('/games') 
 def games_on_et_date(date: str):
+    date = date.strip()
     try:
         if calendar_date.fromisoformat(date).isoformat() != date:
             raise ValueError 
