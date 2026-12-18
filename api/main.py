@@ -19,7 +19,7 @@ def list_teams():
         team.torvik_name AS team,
         COALESCE(SUM(teamGame.margin > 0), 0) AS wins,
         COALESCE(SUM(teamGame.margin < 0), 0) AS losses,
-        teamRating.adjoe - teamRating.adjde AS efficiencyMargin,
+        ROUND(teamRating.adjoe - teamRating.adjde, 2) AS efficiencyMargin,
         AVG(opponentRating.barthag) AS averageOpponentBarthag
         FROM teams team
         LEFT JOIN team_games teamGame
@@ -37,10 +37,20 @@ def list_teams():
     for team in rows:
         if team["wins"] + team["losses"] == 0: 
             team["label"] = "Played no games"
-        elif team["losses"] == 0:
-            team["label"] = "Undefeated"
         else:
-            team["label"] = "Not undefeated" 
+            if team["losses"] == 0:
+                teamRecord = "Undefeated" 
+            else:
+                teamRecord = "Not undefeated" 
+            if team["averageOpponentBarthag"] is None:
+                opponentRecord = "No opponents have been rated"
+            elif team["averageOpponentBarthag"] < 0.5:
+                opponentRecord = "Weaker opponents"
+            else:
+                opponentRecord = "Stronger opponents"
+            team["label"] = teamRecord + ", " + opponentRecord 
+        if team["averageOpponentBarthag"] is not None: 
+            team["averageOpponentBarthag"] = round(team["averageOpponentBarthag"], 2)
     return rows
 
 @app.get('/teams/{team}') 
@@ -95,10 +105,10 @@ def team_comparison(a: str, b: str):
         rows = query("""
         SELECT
             team.torvik_name AS team,
-            teamRating.adjoe,
-            teamRating.adjde,
-            teamRating.barthag,
-            teamRating.adjoe - teamRating.adjde AS efficiencyMargin
+            ROUND(teamRating.adjoe, 2) AS adjoe,
+            ROUND(teamRating.adjde, 2) AS adjde,
+            teamRating.barthag AS barthag,
+            ROUND(teamRating.adjoe - teamRating.adjde, 2) AS efficiencyMargin
         FROM teams team
         JOIN ratings teamRating
             ON teamRating.torvik_name = team.torvik_name
@@ -113,8 +123,10 @@ def team_comparison(a: str, b: str):
     elif teamTwoRatings["barthag"] > teamOneRatings["barthag"]:
         favoriteTeam = teamTwoRatings["team"] 
     else:
-        favoriteTeam = None 
-    return {"teamOne": teamOneRatings, "teamTwo": teamTwoRatings, "favoriteTeam": favoriteTeam, "efficiencyMarginGap": (teamOneRatings["efficiencyMargin"] - teamTwoRatings["efficiencyMargin"])}
+        favoriteTeam = None
+    teamOneRatings["barthag"] = round(teamOneRatings["barthag"], 2) 
+    teamTwoRatings["barthag"] = round(teamTwoRatings["barthag"], 2)
+    return {"teamOne": teamOneRatings, "teamTwo": teamTwoRatings, "favoriteTeam": favoriteTeam, "efficiencyMarginGap": round((teamOneRatings["efficiencyMargin"] - teamTwoRatings["efficiencyMargin"]), 2)}
 
 @app.get('/leaders')
 def ranked_players(stat: str):
@@ -126,10 +138,10 @@ def ranked_players(stat: str):
     SELECT
         playerGame.player_name AS player,
         team.torvik_name AS team,
-        AVG(playerGame.{playerInfo}) AS statsPerGame
+        ROUND(AVG(playerGame.{playerInfo}), 2) AS statsPerGame
     FROM player_games playerGame
     JOIN teams team
         ON team.team_id = playerGame.team_id
     WHERE team.is_acc = 1
     GROUP BY playerGame.player_id, playerGame.team_id
-    ORDER BY statsPerGame DESC""")
+    ORDER BY AVG(playerGame.{playerInfo}) DESC""")
