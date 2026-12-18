@@ -12,7 +12,7 @@ Alex Cho, Jack Lenk, Maya Dias, Nate Carter
 
 - **Final notebook:** [`ACC_Reality_Check.ipynb`](ACC_Reality_Check.ipynb)
 - **Live API:** https://teamwallyworld.pythonanywhere.com (interactive docs at [/docs](https://teamwallyworld.pythonanywhere.com/docs))
-- **Presentation video (8 minutes or less):** [PASTE VIDEO LINK HERE]
+- **Presentation video (8 minutes or less):** https://drive.google.com/file/d/1749sYy2fQGs5QILnVKOygGvw-GKytSbZ/view?usp=sharing
 - **Slides:** https://docs.google.com/presentation/d/1koqYXHkJagGpkvUz0PvnxiMSbyDE67psUzyHbyMJtOY/edit?usp=sharing
 
 ## Data sources
